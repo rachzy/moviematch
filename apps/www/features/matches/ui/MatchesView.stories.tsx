@@ -44,7 +44,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Lista: Story = {
-  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
 export const SemAvaliacoes: Story = { args: { matches: [] } };
 export const FiltroSemResultado: Story = { args: { matches: [], min: 5 } };

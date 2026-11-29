@@ -27,6 +27,14 @@
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
+.topbar .btn {
+  min-height: 44px;
+}
+.topnav a:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 .private-main {
   display: block;
   min-height: auto;

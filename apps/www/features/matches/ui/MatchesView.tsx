@@ -25,13 +25,7 @@ export function MatchesView({
   onMinChange,
   onRetry,
 }: Props) {
-  const filter = (
-    <MinSharedFilter
-      value={min}
-      onChange={onMinChange}
-      disabled={status === 'loading'}
-    />
-  );
+  const filter = <MinSharedFilter value={min} onChange={onMinChange} />;
   const previousMin = [...MIN_OPTIONS].reverse().find((n) => n < min) ?? 1;
 
   let content;
@@ -61,6 +55,11 @@ export function MatchesView({
     content = (
       <>
         {filter}
+        <p className="sr-only" role="status">
+          {matches.length === 1
+            ? '1 match encontrado'
+            : `${matches.length} matches encontrados`}
+        </p>
         <MatchList matches={matches} />
         <p className="matches-hint">
           Quanto mais filmes você avalia, mais precisos ficam seus matches.{' '}
@@ -77,7 +76,7 @@ export function MatchesView({
         Pessoas com gosto parecido com o seu, a partir das notas que vocês deram
         aos mesmos filmes.
       </p>
-      <div aria-live="polite">{content}</div>
+      <div>{content}</div>
     </section>
   );
 }

@@ -2,6 +2,10 @@
   max-width: 920px;
   margin: 0 auto;
 }
+.matches h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
 .match-list {
   list-style: none;
   display: grid;

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAffinity } from '../api';
@@ -33,6 +33,16 @@ describe('MatchesPage', () => {
     render(<MatchesPage />);
     expect(await screen.findByText('@marina_cx')).toBeInTheDocument();
     expect(screen.getByText('Melhor match')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 match encontrado');
+  });
+
+  it('anuncia o total no plural', async () => {
+    mocked.mockResolvedValue([m('a', 0.9), m('b', 0.8)]);
+    render(<MatchesPage />);
+    await screen.findByText('@a');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '2 matches encontrados',
+    );
   });
 
   it('vazio com mínimo 1 não mostra filtro', async () => {
@@ -79,23 +89,20 @@ describe('MatchesPage', () => {
       .mockReturnValueOnce(d5.promise);
     render(<MatchesPage />);
     const select = screen.getByRole('combobox');
-    fireEvent.change(select, { target: { value: '3' } });
-    fireEvent.change(select, { target: { value: '5' } });
+    await userEvent.selectOptions(select, '3');
+    await userEvent.selectOptions(select, '5');
     await act(async () => d5.resolve([m('cinco', 0.8)]));
     await act(async () => d3.resolve([m('tres', 0.7)]));
     expect(screen.getByText('@cinco')).toBeInTheDocument();
     expect(screen.queryByText('@tres')).not.toBeInTheDocument();
   });
 
-  it('desmontar com promessa pendente não gera erro', async () => {
+  it('desmontar com promessa pendente não quebra e não renderiza nada', async () => {
     const d = deferred<Match[]>();
     mocked.mockReturnValue(d.promise);
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { unmount } = render(<MatchesPage />);
+    const { container, unmount } = render(<MatchesPage />);
     unmount();
-    d.resolve([m('a', 0.9)]);
-    await Promise.resolve();
-    expect(spy).not.toHaveBeenCalled();
-    spy.mockRestore();
+    await act(async () => d.resolve([m('a', 0.9)]));
+    expect(container).toBeEmptyDOMElement();
   });
 });
