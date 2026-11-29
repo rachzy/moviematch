@@ -23,9 +23,6 @@ describe('MatchSkeleton', () => {
     const { container, rerender } = render(<MatchSkeleton />);
     expect(container.querySelector('ul')).toHaveAttribute('aria-busy', 'true');
     expect(container.querySelectorAll('li')).toHaveLength(4);
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Carregando seus matches',
-    );
     rerender(<MatchSkeleton count={2} />);
     expect(container.querySelectorAll('li')).toHaveLength(2);
   });

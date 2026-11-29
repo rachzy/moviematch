@@ -72,7 +72,9 @@ test('GET /affinity sem token é recusado', async ({ request }) => {
 
 test('usuário novo vê o estado vazio e vai buscar filmes', async ({ page }) => {
   await loginAndGoto(page, newUser(), '/matches');
-  await expect(page.getByText('Ainda não há matches para você')).toBeVisible();
+  await expect(
+    page.getByText('Ainda não encontramos pessoas com gosto parecido'),
+  ).toBeVisible();
   await page.getByRole('link', { name: 'Buscar filmes' }).click();
   await expect(page).toHaveURL(/\/search$/);
 });
@@ -91,10 +93,14 @@ test('matches lista quem tem o mesmo gosto e o filtro reduz', async ({
   }
 
   await a.goto('/matches');
-  await expect(a.getByText(`@${userB.username}`)).toBeVisible();
-  await expect(a.getByText('100%').first()).toBeVisible();
-  await expect(a.getByText('2 filmes em comum').first()).toBeVisible();
-  await expect(a.getByText('Melhor match').first()).toBeVisible();
+  const card = a
+    .getByRole('listitem')
+    .filter({ hasText: `@${userB.username}` });
+  await expect(card).toBeVisible();
+  await expect(card.getByText('100%', { exact: true })).toBeVisible();
+  await expect(card.getByText('2 filmes em comum')).toBeVisible();
+  // só o 1º card leva o selo (vários usuários podem empatar em 100%)
+  await expect(a.getByText('Melhor match')).toHaveCount(1);
 
   await a.getByLabel('Mínimo de filmes em comum').selectOption('5');
   await expect(
@@ -110,8 +116,7 @@ test('matches lista quem tem o mesmo gosto e o filtro reduz', async ({
 
 test('link Matches fica ativo em /matches', async ({ page }) => {
   await loginAndGoto(page, newUser(), '/matches');
-  await expect(page.getByRole('link', { name: 'Matches' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(
+    page.getByRole('link', { name: 'Matches', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
 });

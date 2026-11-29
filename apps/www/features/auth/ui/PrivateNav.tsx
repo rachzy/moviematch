@@ -17,6 +17,7 @@ export function PrivateNav() {
       <strong>
         Movie<span className="brand-accent">Match</span>
       </strong>
+      <LogoutButton />
       <nav aria-label="Principal" className="topnav">
         {LINKS.map(({ href, label }) => (
           <Link
@@ -28,7 +29,6 @@ export function PrivateNav() {
           </Link>
         ))}
       </nav>
-      <LogoutButton />
     </header>
   );
 }

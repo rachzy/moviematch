@@ -12,4 +12,3 @@ type Story = StoryObj<typeof meta>;
 
 export const Padrao: Story = {};
 export const Valor5: Story = { args: { value: 5 } };
-export const Desabilitado: Story = { args: { disabled: true } };

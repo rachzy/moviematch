@@ -26,3 +26,16 @@ export const Buscar: Story = {
 export const Historico: Story = {
   parameters: { nextjs: { navigation: { pathname: '/history' } } },
 };
+
+// Topbar dentro do <main className="private-main"> usado pelas páginas logadas.
+export const ComLayout: Story = {
+  parameters: { nextjs: { navigation: { pathname: '/matches' } } },
+  decorators: [
+    (Story) => (
+      <>
+        <Story />
+        <main className="private-main">Conteúdo da página</main>
+      </>
+    ),
+  ],
+};

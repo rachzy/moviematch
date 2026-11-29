@@ -4,11 +4,9 @@ import { MIN_OPTIONS } from '../format';
 export function MinSharedFilter({
   value,
   onChange,
-  disabled,
 }: {
   value: number;
   onChange: (n: number) => void;
-  disabled?: boolean;
 }) {
   return (
     <div className="match-filter">
@@ -16,7 +14,6 @@ export function MinSharedFilter({
       <select
         id="min-shared"
         value={value}
-        disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
       >
         {MIN_OPTIONS.map((n) => (

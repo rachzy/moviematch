@@ -49,9 +49,14 @@ describe('MatchesPage', () => {
     mocked.mockResolvedValue([]);
     render(<MatchesPage />);
     expect(
-      await screen.findByText('Ainda não há matches para você'),
+      await screen.findByText(
+        'Ainda não encontramos pessoas com gosto parecido',
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Nenhum match encontrado',
+    );
   });
 
   it('vazio filtrado permite reduzir o mínimo', async () => {
@@ -65,6 +70,8 @@ describe('MatchesPage', () => {
     await userEvent.click(screen.getByText('Reduzir o mínimo'));
     expect(mocked).toHaveBeenLastCalledWith(3);
     expect(await screen.findByRole('combobox')).toHaveValue('3');
+    // o botão "Reduzir o mínimo" foi desmontado: o foco volta ao título
+    expect(screen.getByRole('heading', { name: 'Seus matches' })).toHaveFocus();
   });
 
   it('erro e tentar novamente com o mesmo mínimo', async () => {
@@ -78,6 +85,18 @@ describe('MatchesPage', () => {
     expect(mocked).toHaveBeenCalledTimes(2);
     expect(mocked).toHaveBeenLastCalledWith(1);
     expect(await screen.findByText('@marina_cx')).toBeInTheDocument();
+  });
+
+  it('devolve o foco ao título quando o botão some (tentar novamente)', async () => {
+    mocked.mockRejectedValueOnce(new Error('x'));
+    render(<MatchesPage />);
+    await screen.findByText('Não foi possível carregar seus matches');
+    mocked.mockReturnValueOnce(deferred<Match[]>().promise);
+    await userEvent.click(screen.getByText('Tentar novamente'));
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Carregando seus matches',
+    );
+    expect(screen.getByRole('heading', { name: 'Seus matches' })).toHaveFocus();
   });
 
   it('ignora resposta antiga fora de ordem', async () => {

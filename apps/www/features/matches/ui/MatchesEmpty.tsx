@@ -25,10 +25,8 @@ export function MatchesEmpty({
       </span>
       {variant === 'no-ratings' ? (
         <>
-          <h2>Ainda não há matches para você</h2>
-          <p>
-            Avalie alguns filmes e a gente encontra pessoas com gosto parecido.
-          </p>
+          <h2>Ainda não encontramos pessoas com gosto parecido</h2>
+          <p>Avalie mais filmes para aumentar as chances.</p>
           <Link href="/search" className="btn btn-primary">
             Buscar filmes
           </Link>

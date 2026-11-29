@@ -48,6 +48,7 @@
     padding: 14px 32px;
   }
   .topbar .btn {
+    order: 2;
     margin-left: auto;
   }
   .private-main {
@@ -90,12 +91,11 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  order: 3;
   width: 100%;
 }
 @media (min-width: 700px) {
   .topnav {
-    order: 0;
+    order: 1;
     width: auto;
   }
 }

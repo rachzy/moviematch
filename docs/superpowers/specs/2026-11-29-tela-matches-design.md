@@ -29,3 +29,5 @@ Protótipo aprovado: https://claude.ai/artifact/C1yf4xfkCvPuFussNkHvvX (6 estado
 - Componentes enxutos: `MatchAvatar` e `CompatibilityBar` ficam dentro de `MatchCard.tsx` (cobertos pela story do card); a dica de rodapé é um parágrafo no `MatchesView`.
 - Fonte: manter os pesos Inter 400/600 já carregados; o "bold" do protótipo vira 600.
 - Breakpoint do layout: `@media (min-width: 700px)` (o protótipo usava container query só por estar numa moldura).
+- Limite: a UI não envia `limit`, então vale o padrão da API (20 matches, sem paginação nem aviso de truncamento). Paginar fica para depois.
+- Estado vazio com mínimo 1 (decidido após o review do PR 21): como ele também ocorre para quem avaliou filmes que ninguém mais avaliou, o texto é neutro: título "Ainda não encontramos pessoas com gosto parecido", corpo "Avalie mais filmes para aumentar as chances.", botão "Buscar filmes". Substitui o texto do protótipo.
