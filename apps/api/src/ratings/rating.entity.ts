@@ -16,6 +16,7 @@ export class Rating {
       movieId: this.movieId,
       value: this.value,
       comment: this.comment,
+      updatedAt: this.updatedAt,
     };
   }
 }

@@ -342,3 +342,64 @@
     justify-content: center;
   }
 }
+
+/* Página do filme: coluna centralizada com voltar, dados e avaliação */
+.movie-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.movie-header {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+.movie-header.skeleton {
+  height: 150px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.movie-header-poster {
+  flex-shrink: 0;
+  width: 100px;
+  height: 150px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface-hover);
+}
+.movie-header-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.movie-header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.movie-header-info h1 {
+  font-size: 1.3rem;
+}
+.movie-header-info h1 span,
+.movie-header-genres {
+  color: var(--text-secondary);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+.movie-header-overview {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--text-support);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.movie-header-error {
+  color: var(--text-secondary);
+}

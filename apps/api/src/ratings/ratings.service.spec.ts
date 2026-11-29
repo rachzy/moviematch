@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { Logger, NotFoundException } from '@nestjs/common';
 import { Rating } from './rating.entity';
 import type { TmdbClient } from '../movies/tmdb.client';
 import type { NotificationsService } from '../notifications/notifications.service';
@@ -50,14 +50,28 @@ describe('RatingsService', () => {
       expect(notifications.sendNewReleases).not.toHaveBeenCalled();
     });
 
-    it('não lança nem rejeita quando o envio falha', async () => {
+    it('registra um aviso e não rejeita quando o envio falha', async () => {
+      const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
       repo.findByUser.mockResolvedValue([]);
       notifications.sendNewReleases.mockRejectedValue(new Error('smtp fora'));
 
       expect(() => service.notifyIfLiked(user, 5)).not.toThrow();
       await flush();
 
-      expect(notifications.sendNewReleases).toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('smtp fora'));
+      warn.mockRestore();
+    });
+
+    it('registra um aviso mesmo quando a rejeição não é um Error', async () => {
+      const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+      repo.findByUser.mockResolvedValue([]);
+      notifications.sendNewReleases.mockRejectedValue(undefined);
+
+      service.notifyIfLiked(user, 5);
+      await flush();
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      warn.mockRestore();
     });
   });
 
@@ -67,6 +81,7 @@ describe('RatingsService', () => {
       movieId: 10,
       value: 5,
       comment: 'bom',
+      updatedAt: expect.any(Date),
     });
     expect(repo.find).toHaveBeenCalledWith('u1', 10);
   });
@@ -82,6 +97,7 @@ describe('RatingsService', () => {
       movieId: 10,
       value: 4,
       comment: null,
+      updatedAt: expect.any(Date),
     });
     expect(repo.upsert).toHaveBeenCalledWith('u1', 10, { value: 4 });
   });
@@ -93,6 +109,7 @@ describe('RatingsService', () => {
       movieId: 10,
       value: 3,
       comment: 'ok',
+      updatedAt: expect.any(Date),
     });
     expect(repo.find).toHaveBeenCalledWith('u1', 10);
     expect(repo.update).toHaveBeenCalledWith('u1', 10, { comment: 'ok' });

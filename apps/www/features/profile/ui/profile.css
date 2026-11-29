@@ -1,0 +1,109 @@
+.profile-card {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.profile-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 28px;
+  text-align: center;
+}
+.profile-head h1 {
+  margin-top: 12px;
+  font-size: 1.4rem;
+}
+.profile-head p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.profile-form .field-group {
+  margin-bottom: 20px;
+}
+.profile-form .modal-actions {
+  margin-top: 28px;
+}
+.profile-status {
+  margin-top: 12px;
+  color: var(--success);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.profile-clear {
+  align-self: flex-start;
+  font-size: 0.8rem;
+}
+
+.avatar-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.avatar {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-hover);
+  color: var(--text);
+  cursor: pointer;
+}
+.avatar:focus-visible {
+  outline: 2px solid var(--link-dark);
+  outline-offset: 3px;
+}
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatar-initial {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--link-dark);
+}
+.avatar-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(11, 18, 32, 0.72);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.avatar:hover .avatar-overlay,
+.avatar:focus-visible .avatar-overlay {
+  opacity: 1;
+}
+@media (hover: none) {
+  .avatar-overlay {
+    opacity: 1;
+    top: auto;
+    height: 32%;
+    flex-direction: row;
+  }
+  .avatar-overlay svg {
+    display: none;
+  }
+}

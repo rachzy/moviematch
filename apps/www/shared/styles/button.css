@@ -55,3 +55,18 @@
   text-decoration: none;
   cursor: not-allowed;
 }
+
+/* botão "voltar" das páginas internas */
+.back-btn {
+  align-self: flex-start;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--link-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.back-btn:hover {
+  text-decoration: underline;
+}

@@ -97,7 +97,7 @@ export function MovieRating({ movieId }: { movieId: number }) {
           <h2>Sua avaliação</h2>
           {saved && (
             <span className="rating-badge">
-              ✓ Avaliado em {formatDate(saved.createdAt)}
+              ✓ Avaliado em {formatDate(saved.updatedAt)}
             </span>
           )}
         </header>

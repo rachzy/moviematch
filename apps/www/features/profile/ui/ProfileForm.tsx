@@ -4,6 +4,8 @@ import axios from 'axios';
 import { useEffect, useState, type FormEvent } from 'react';
 import { getMyProfile, updateMyProfile } from '../api';
 import type { UserProfile } from '../types';
+import { AvatarPicker } from './AvatarPicker';
+import './profile.css';
 
 type ProfileFormValues = {
   nickname: string;
@@ -24,7 +26,6 @@ export function ProfileForm() {
     avatarUrl: '',
     pronouns: '',
   });
-  const [avatarFailed, setAvatarFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -65,7 +66,6 @@ export function ProfileForm() {
       });
       setSavedProfile(updated);
       setForm(toFormValues(updated));
-      setAvatarFailed(false);
       setStatusMessage('Perfil atualizado.');
     } catch (err) {
       // 400 traz as issues do zod; 404 traz { message }.
@@ -91,59 +91,45 @@ export function ProfileForm() {
     return <p role="alert">{loadError ?? 'Perfil indisponível.'}</p>;
   }
 
+  const displayName = savedProfile.nickname || savedProfile.username;
+
   return (
-    <section className="card">
-      <h1>Meu perfil</h1>
-      <p>
-        @{savedProfile.username} · {savedProfile.email}
-      </p>
-
-      {savedProfile.avatarUrl && !avatarFailed && (
-        <img
-          src={savedProfile.avatarUrl}
-          alt={`Foto de ${savedProfile.nickname || savedProfile.username}`}
-          width={80}
-          height={80}
-          referrerPolicy="no-referrer"
-          onError={() => setAvatarFailed(true)}
-          style={{ borderRadius: '50%', objectFit: 'cover' }}
+    <section className="profile-card">
+      <header className="profile-head">
+        <AvatarPicker
+          value={form.avatarUrl || null}
+          name={displayName}
+          onChange={(avatarUrl) =>
+            setForm({ ...form, avatarUrl: avatarUrl ?? '' })
+          }
         />
-      )}
+        <h1>{displayName}</h1>
+        <p>
+          @{savedProfile.username} · {savedProfile.email}
+        </p>
+      </header>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="field">
-          <label htmlFor="nickname">Apelido</label>
+      <form className="profile-form" onSubmit={handleSubmit} noValidate>
+        <div className="field-group">
+          <label className="field-label" htmlFor="nickname">
+            Apelido
+          </label>
           <input
             id="nickname"
+            className="text-input"
             type="text"
             value={form.nickname}
             onChange={(e) => setForm({ ...form, nickname: e.target.value })}
           />
         </div>
 
-        <div className="field">
-          <label htmlFor="avatarUrl">Foto de perfil (URL)</label>
-          <input
-            id="avatarUrl"
-            type="url"
-            value={form.avatarUrl}
-            onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
-          />
-          {form.avatarUrl && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setForm({ ...form, avatarUrl: '' })}
-            >
-              Remover foto
-            </button>
-          )}
-        </div>
-
-        <div className="field">
-          <label htmlFor="pronouns">Pronomes</label>
+        <div className="field-group">
+          <label className="field-label" htmlFor="pronouns">
+            Pronomes
+          </label>
           <input
             id="pronouns"
+            className="text-input"
             type="text"
             placeholder="Ex.: ela/dela, ele/dele"
             value={form.pronouns}
@@ -152,7 +138,7 @@ export function ProfileForm() {
           {form.pronouns && (
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn-link profile-clear"
               onClick={() => setForm({ ...form, pronouns: '' })}
             >
               Remover pronomes
@@ -165,7 +151,11 @@ export function ProfileForm() {
             {error}
           </div>
         )}
-        {statusMessage && <p role="status">{statusMessage}</p>}
+        {statusMessage && (
+          <p className="profile-status" role="status">
+            {statusMessage}
+          </p>
+        )}
 
         <div className="modal-actions">
           <button
