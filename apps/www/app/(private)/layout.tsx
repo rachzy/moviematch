@@ -18,6 +18,7 @@ export default function PrivateLayout({
           </strong>
           <Link href="/search">Buscar</Link>
           <Link href="/history">Histórico</Link>
+          <Link href="/profile">Perfil</Link>
         </nav>
         <LogoutButton />
       </header>
