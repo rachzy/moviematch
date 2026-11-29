@@ -116,6 +116,20 @@ describe('TmdbClient', () => {
     });
   });
 
+  describe('TMDB_BASE_URL', () => {
+    afterEach(() => delete process.env.TMDB_BASE_URL);
+
+    it('usa a URL base definida no ambiente (ex.: TMDB falso no e2e)', async () => {
+      process.env.TMDB_BASE_URL = 'http://tmdb:4010/3';
+      fetchFn.mockResolvedValue(json({ results: [] }));
+
+      await client().nowPlaying();
+
+      expect(calledUrl().origin).toBe('http://tmdb:4010');
+      expect(calledUrl().pathname).toBe('/3/movie/now_playing');
+    });
+  });
+
   describe('nowPlaying', () => {
     it('chama /movie/now_playing e traduz o resultado', async () => {
       fetchFn.mockResolvedValue(json({ results: [movie] }));

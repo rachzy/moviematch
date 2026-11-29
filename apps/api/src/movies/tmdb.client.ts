@@ -54,7 +54,8 @@ export class TmdbClient {
     path: string,
     params: Record<string, string | number> = {},
   ) {
-    const url = new URL(BASE + path);
+    // TMDB_BASE_URL só existe para apontar o e2e para um TMDB falso.
+    const url = new URL((process.env.TMDB_BASE_URL ?? BASE) + path);
     url.search = new URLSearchParams({ language: 'pt-BR', ...params } as Record<
       string,
       string

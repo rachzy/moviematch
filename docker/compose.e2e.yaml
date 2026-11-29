@@ -4,6 +4,9 @@ services:
     environment:
       WWW_URL: http://www:3000
       TMDB_READ_ACCESS_TOKEN: e2e-dummy
+      TMDB_BASE_URL: http://tmdb:4010/3
+    depends_on:
+      tmdb: { condition: service_healthy }
     ports: !reset []
     healthcheck:
       test:
@@ -29,6 +32,20 @@ services:
         ]
       interval: 3s
       retries: 60
+  tmdb:
+    image: node:24-alpine
+    command: node /e2e/support/fake-tmdb.mjs
+    volumes: ['../e2e:/e2e:ro']
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:4010/3/movie/now_playing').then(()=>process.exit(0),()=>process.exit(1))",
+        ]
+      interval: 2s
+      retries: 30
   db:
     ports: !reset []
   mailpit:
