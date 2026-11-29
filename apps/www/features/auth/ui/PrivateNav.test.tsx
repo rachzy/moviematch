@@ -13,7 +13,7 @@ describe('PrivateNav', () => {
     const links = Array.from(nav.querySelectorAll('a')).map(
       (a) => a.textContent,
     );
-    expect(links).toEqual(['Matches', 'Buscar', 'Histórico']);
+    expect(links).toEqual(['Matches', 'Buscar', 'Histórico', 'Perfil']);
     expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
   });
 

@@ -45,7 +45,7 @@ export class RatingsController {
     return rating;
   }
 
-  @Patch()
+  @Patch('movies/:id/rating')
   async update(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) movieId: number,
@@ -56,7 +56,7 @@ export class RatingsController {
     return rating;
   }
 
-  @Delete()
+  @Delete('movies/:id/rating')
   @HttpCode(204)
   remove(
     @CurrentUser() user: AuthUser,

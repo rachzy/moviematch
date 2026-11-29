@@ -8,6 +8,7 @@ const LINKS = [
   { href: '/matches', label: 'Matches' },
   { href: '/search', label: 'Buscar' },
   { href: '/history', label: 'Histórico' },
+  { href: '/profile', label: 'Perfil' },
 ];
 
 export function PrivateNav() {
