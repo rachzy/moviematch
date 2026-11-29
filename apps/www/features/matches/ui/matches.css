@@ -196,3 +196,11 @@
     padding: 64px 24px;
   }
 }
+.matches-subtitle {
+  margin: 4px 0 16px;
+  color: var(--text-secondary);
+}
+.matches-hint {
+  margin-top: 16px;
+  color: var(--text-secondary);
+}
