@@ -19,6 +19,10 @@ export class MailService {
     auth: process.env.MAIL_USER
       ? { user: process.env.MAIL_USER, pass: process.env.MAIL_PASSWORD }
       : undefined,
+    // SMTP local com certificado autoassinado (ex.: Postfix na VPS).
+    ...(process.env.MAIL_TLS_INSECURE === 'true' && {
+      tls: { rejectUnauthorized: false },
+    }),
   });
 
   async sendNewReleasesEmail(email: string, movies: MovieSummary[]) {
