@@ -54,10 +54,12 @@ jobs:
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          # Postfix local da VPS usa certificado autoassinado
+          MAIL_TLS_INSECURE: 'true'
           TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
         run: |
           for v in POSTGRES_PASSWORD JWT_SECRET WWW_URL NEXT_PUBLIC_API_URL MAIL_HOST MAIL_PORT \
-            MAIL_USER MAIL_PASSWORD MAIL_FROM TMDB_READ_ACCESS_TOKEN; do
+            MAIL_USER MAIL_PASSWORD MAIL_FROM MAIL_TLS_INSECURE TMDB_READ_ACCESS_TOKEN; do
             printf "%s='%s'\n" "$v" "${!v}"
           done | ssh vps "umask 077 && cat > '$DEPLOY_PATH/docker/.env'"
 
