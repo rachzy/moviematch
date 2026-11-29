@@ -28,13 +28,30 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-noreply@moviematch.com}
       MAIL_TLS_INSECURE: ${MAIL_TLS_INSECURE:-}
-    ports: ['3001:3001']
+    # Permite alcançar o Postfix do host em MAIL_HOST=host.docker.internal
+    extra_hosts: ['host.docker.internal:host-gateway']
+    networks:
+      default: {}
+      proxy: { aliases: [moviematch-api] }
     depends_on: { db: { condition: service_healthy } }
 
   www:
-    build: { context: .., dockerfile: docker/Dockerfile, target: www }
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: www
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
     restart: unless-stopped
-    ports: ['3000:3000']
+    networks:
+      default: {}
+      proxy: { aliases: [moviematch-www] }
 
 volumes:
   db:
+
+# Rede compartilhada com o proxy (Caddy) do Antares, que termina o TLS e expõe 80/443.
+# Crie uma vez na VPS: docker network create proxy
+networks:
+  proxy:
+    external: true
