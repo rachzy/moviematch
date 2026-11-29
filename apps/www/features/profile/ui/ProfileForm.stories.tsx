@@ -45,6 +45,19 @@ export const Loaded: Story = {
   decorators: [mock({ status: 200, data: profile })],
 };
 
+export const WithAvatar: Story = {
+  decorators: [
+    mock({
+      status: 200,
+      data: {
+        ...profile,
+        avatarUrl:
+          'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1" fill="%232563eb"/></svg>',
+      },
+    }),
+  ],
+};
+
 export const LoadError: Story = {
   decorators: [mock({ status: 500 })],
 };

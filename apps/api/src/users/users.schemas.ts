@@ -10,14 +10,18 @@ const nullableTrimmed = (max: number, label: string) =>
     .nullable()
     .optional();
 
+// Aceita URL http(s) ou uma imagem enviada pelo usuário (data URL já reduzida no front).
 const avatarUrlSchema = z
   .string()
   .trim()
-  .max(500, 'URL da foto deve ter no máximo 500 caracteres')
+  .max(200_000, 'Imagem muito grande')
   .transform((v) => (v === '' ? null : v))
   .refine(
-    (v) => v === null || /^https?:\/\/.+/i.test(v),
-    'Informe uma URL válida iniciando com http:// ou https://',
+    (v) =>
+      v === null ||
+      (v.length <= 500 && /^https?:\/\/.+/i.test(v)) ||
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v),
+    'Informe uma URL válida ou envie uma imagem',
   )
   .nullable()
   .optional();

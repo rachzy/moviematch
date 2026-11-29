@@ -12,3 +12,10 @@ export type SearchParams = {
   q?: string;
   genre?: string;
 };
+
+// Espelha o MovieDetails devolvido por GET /movies/:id.
+export type MovieDetails = Movie & {
+  overview: string;
+  genres: string[];
+  cast: string[];
+};

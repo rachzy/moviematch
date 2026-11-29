@@ -54,6 +54,15 @@ describe('updateProfileSchema', () => {
     });
   });
 
+  it('aceita imagem enviada (data URL) e rejeita outros tipos', () => {
+    const ok = 'data:image/jpeg;base64,/9j/4AAQ';
+    expect(updateProfileSchema.parse({ avatarUrl: ok }).avatarUrl).toBe(ok);
+    expect(
+      updateProfileSchema.safeParse({ avatarUrl: 'data:text/html;base64,AAAA' })
+        .success,
+    ).toBe(false);
+  });
+
   it('rejeita URL inválida e limites excedidos', () => {
     expect(
       updateProfileSchema.safeParse({ avatarUrl: 'ftp://x.com/a.png' }).success,

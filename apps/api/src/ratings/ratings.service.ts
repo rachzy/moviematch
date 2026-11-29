@@ -28,7 +28,7 @@ export class RatingsService {
         this.notifications.sendNewReleases(user.email, ratings),
       )
       .catch((err) =>
-        this.logger.warn(`Falha ao enviar lançamentos: ${err.message}`),
+        this.logger.warn(`Falha ao enviar lançamentos: ${err?.message ?? err}`),
       );
   }
 
