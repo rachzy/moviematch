@@ -16,6 +16,7 @@ describe('MailService', () => {
     delete process.env.MAIL_PASSWORD;
     delete process.env.MAIL_FROM;
     delete process.env.WWW_URL;
+    delete process.env.MAIL_TLS_INSECURE;
   });
   afterAll(() => {
     process.env = env;
@@ -41,6 +42,14 @@ describe('MailService', () => {
       port: 587,
       auth: { user: 'user', pass: 'pass' },
     });
+  });
+
+  it('aceita certificado autoassinado quando MAIL_TLS_INSECURE=true', () => {
+    process.env.MAIL_TLS_INSECURE = 'true';
+    new MailService();
+    expect(createTransport).toHaveBeenCalledWith(
+      expect.objectContaining({ tls: { rejectUnauthorized: false } }),
+    );
   });
 
   it('envia o link de verificação para o destinatário', async () => {
