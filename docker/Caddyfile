@@ -1,9 +1,0 @@
-# Proxy reverso com HTTPS automático (Let's Encrypt).
-# As URLs vêm do docker/.env (ex.: https://moviematch.rachzy.com e https://api.moviematch.rachzy.com).
-{$WWW_URL} {
-	reverse_proxy www:3000
-}
-
-{$NEXT_PUBLIC_API_URL} {
-	reverse_proxy api:3001
-}
