@@ -119,7 +119,9 @@ test('sessão persiste no reload e / redireciona para /matches', async ({
   await loginAndGoto(page, newUser(), '/matches');
   await page.reload();
   await expect(page).toHaveURL(/\/matches$/);
-  await expect(page.getByRole('link', { name: 'Buscar' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Buscar', exact: true }),
+  ).toBeVisible();
   await page.goto('/');
   await expect(page).toHaveURL(/\/matches$/);
 });
