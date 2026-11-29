@@ -29,7 +29,6 @@ services:
       MAIL_FROM: ${MAIL_FROM:-noreply@moviematch.com}
     # Permite alcançar o Postfix do host em MAIL_HOST=host.docker.internal
     extra_hosts: ['host.docker.internal:host-gateway']
-    ports: ['3001:3001']
     depends_on: { db: { condition: service_healthy } }
 
   www:
@@ -40,7 +39,21 @@ services:
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
     restart: unless-stopped
-    ports: ['3000:3000']
+
+  # HTTPS automático; é o único serviço exposto na internet (80 e 443)
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      WWW_URL: ${WWW_URL:?defina WWW_URL em docker/.env}
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api, www]
 
 volumes:
   db:
+  caddy_data:
+  caddy_config:
