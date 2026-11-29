@@ -102,6 +102,15 @@ describe('TmdbClient', () => {
       expect(fetchFn).toHaveBeenCalledTimes(1);
     });
 
+    it('não guarda em cache uma falha da lista: a próxima chamada tenta de novo', async () => {
+      const c = client();
+      fetchFn.mockResolvedValueOnce(json({}, 500));
+      await expect(c.findGenreId('Ação')).rejects.toThrow(BadGatewayException);
+
+      fetchFn.mockResolvedValueOnce(json(genres));
+      expect(await c.findGenreId('Ação')).toBe(28);
+    });
+
     it('devolve null para gênero inexistente', async () => {
       fetchFn.mockResolvedValue(json(genres));
       expect(await client().findGenreId('xyz')).toBeNull();

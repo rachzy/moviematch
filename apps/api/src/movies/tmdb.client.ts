@@ -105,7 +105,13 @@ export class TmdbClient {
   async findGenreId(name: string) {
     this.genres ??= this.get<{ genres: { id: number; name: string }[] }>(
       '/genre/movie/list',
-    ).then((b) => b?.genres ?? []);
+    )
+      .then((b) => b?.genres ?? [])
+      .catch((err) => {
+        // Falha não fica em cache: a próxima chamada tenta de novo.
+        this.genres = undefined;
+        throw err;
+      });
     const wanted = normalize(name);
     const found = (await this.genres).find((g) => normalize(g.name) === wanted);
     return found?.id ?? null;
