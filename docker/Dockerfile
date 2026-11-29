@@ -12,6 +12,9 @@ COPY --chown=node:node . .
 RUN npm exec -w api -- prisma generate
 
 FROM dev AS build
+# NEXT_PUBLIC_* é embutido no bundle do Next em tempo de build
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN npm run build
 
 FROM build AS api

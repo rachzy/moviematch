@@ -31,7 +31,12 @@ services:
     depends_on: { db: { condition: service_healthy } }
 
   www:
-    build: { context: .., dockerfile: docker/Dockerfile, target: www }
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: www
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
     restart: unless-stopped
     ports: ['3000:3000']
 
