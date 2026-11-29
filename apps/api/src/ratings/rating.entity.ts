@@ -1,3 +1,6 @@
+// Nota a partir da qual o usuário "gostou" do filme (escala 1..5).
+export const LIKE_THRESHOLD = 4;
+
 // Entity de domínio: o resto da aplicação nunca lida com o tipo do Prisma.
 export class Rating {
   constructor(
