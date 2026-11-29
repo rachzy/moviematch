@@ -1,5 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { createTransport } from 'nodemailer';
+import type { MovieSummary } from '../movies/tmdb.client';
+
+// Os títulos vêm do TMDB: nunca entram crus no HTML.
+const escapeHtml = (s: string) =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 
 @Injectable()
 export class MailService {
@@ -11,6 +20,29 @@ export class MailService {
       ? { user: process.env.MAIL_USER, pass: process.env.MAIL_PASSWORD }
       : undefined,
   });
+
+  async sendNewReleasesEmail(email: string, movies: MovieSummary[]) {
+    const items = movies
+      .map(
+        (m) => `
+        <li style="margin-bottom: 16px; list-style: none;">
+          ${m.posterUrl ? `<img src="${escapeHtml(m.posterUrl)}" alt="" width="80" /><br />` : ''}
+          <strong>${escapeHtml(m.title)}</strong>${m.year ? ` (${m.year})` : ''}
+        </li>`,
+      )
+      .join('');
+
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM ?? 'noreply@moviematch.com',
+      to: email,
+      subject: 'Novos lançamentos para você - MovieMatch',
+      html: `
+        <h1>Novos lançamentos em cartaz para você</h1>
+        <p>Com base nos filmes que você mais gostou:</p>
+        <ul style="padding: 0;">${items}</ul>
+      `,
+    });
+  }
 
   async sendVerificationEmail(email: string, token: string, code: string) {
     const wwwUrl = process.env.WWW_URL ?? 'http://localhost:3000';
