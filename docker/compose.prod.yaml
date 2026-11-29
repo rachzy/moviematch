@@ -46,6 +46,7 @@ services:
     restart: unless-stopped
     environment:
       WWW_URL: ${WWW_URL:?defina WWW_URL em docker/.env}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?defina NEXT_PUBLIC_API_URL em docker/.env}
     ports: ['80:80', '443:443']
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
