@@ -27,6 +27,8 @@ services:
       MAIL_USER: ${MAIL_USER:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-noreply@moviematch.com}
+    # Permite alcançar o Postfix do host em MAIL_HOST=host.docker.internal
+    extra_hosts: ['host.docker.internal:host-gateway']
     ports: ['3001:3001']
     depends_on: { db: { condition: service_healthy } }
 
