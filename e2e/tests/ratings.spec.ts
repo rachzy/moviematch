@@ -186,3 +186,18 @@ test('a API recusa notas fora de 1 a 5', async ({ page }) => {
     expect(res.status()).toBe(400);
   }
 });
+
+test('a API altera e apaga a avaliação (PATCH e DELETE)', async ({ page }) => {
+  await loginAndGoto(page, newUser(), '/matches');
+  const headers = { Authorization: `Bearer ${await getToken(page)}` };
+  const url = `${API_URL}/movies/603/rating`;
+  await seedRating(page, 603, 2);
+
+  const patch = await page.request.patch(url, { headers, data: { value: 5 } });
+  expect(patch.status()).toBe(200);
+  expect((await patch.json()).value).toBe(5);
+
+  const del = await page.request.delete(url, { headers });
+  expect(del.status()).toBe(204);
+  expect((await page.request.get(url, { headers })).status()).toBe(404);
+});

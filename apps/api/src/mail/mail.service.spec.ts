@@ -62,6 +62,48 @@ describe('MailService', () => {
     expect(mail.html).toContain('123456');
   });
 
+  describe('sendNewReleasesEmail', () => {
+    const movie = {
+      id: 194,
+      title: 'Amélie',
+      year: 2001,
+      posterUrl: 'https://image.tmdb.org/t/p/w500/x.jpg',
+      genreIds: [35],
+    };
+
+    it('envia título, ano e pôster de cada filme para o destinatário', async () => {
+      await new MailService().sendNewReleasesEmail('a@a.com', [movie]);
+
+      const mail = sendMail.mock.calls[0][0];
+      expect(mail.to).toBe('a@a.com');
+      expect(mail.subject).toContain('lançamentos');
+      expect(mail.html).toContain('Amélie');
+      expect(mail.html).toContain('2001');
+      expect(mail.html).toContain(movie.posterUrl);
+    });
+
+    it('escapa HTML no título', async () => {
+      await new MailService().sendNewReleasesEmail('a@a.com', [
+        { ...movie, title: '<script>x</script>' },
+      ]);
+
+      const { html } = sendMail.mock.calls[0][0];
+      expect(html).not.toContain('<script>');
+      expect(html).toContain('&lt;script&gt;');
+    });
+
+    it('ano e pôster nulos não quebram o e-mail', async () => {
+      await new MailService().sendNewReleasesEmail('a@a.com', [
+        { ...movie, year: null, posterUrl: null },
+      ]);
+
+      const { html } = sendMail.mock.calls[0][0];
+      expect(html).toContain('Amélie');
+      expect(html).not.toContain('null');
+      expect(html).not.toContain('undefined');
+    });
+  });
+
   it('propaga erro do SMTP', async () => {
     sendMail.mockRejectedValue(new Error('smtp fora'));
     await expect(

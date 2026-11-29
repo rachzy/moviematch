@@ -54,7 +54,8 @@ export class TmdbClient {
     path: string,
     params: Record<string, string | number> = {},
   ) {
-    const url = new URL(BASE + path);
+    // TMDB_BASE_URL só existe para apontar o e2e para um TMDB falso.
+    const url = new URL((process.env.TMDB_BASE_URL ?? BASE) + path);
     url.search = new URLSearchParams({ language: 'pt-BR', ...params } as Record<
       string,
       string
@@ -93,6 +94,10 @@ export class TmdbClient {
     return person ? this.list('/discover/movie', { with_cast: person.id }) : [];
   }
 
+  nowPlaying() {
+    return this.list('/movie/now_playing', {});
+  }
+
   discoverByGenre(genreId: number) {
     return this.list('/discover/movie', { with_genres: genreId });
   }
@@ -100,7 +105,13 @@ export class TmdbClient {
   async findGenreId(name: string) {
     this.genres ??= this.get<{ genres: { id: number; name: string }[] }>(
       '/genre/movie/list',
-    ).then((b) => b?.genres ?? []);
+    )
+      .then((b) => b?.genres ?? [])
+      .catch((err) => {
+        // Falha não fica em cache: a próxima chamada tenta de novo.
+        this.genres = undefined;
+        throw err;
+      });
     const wanted = normalize(name);
     const found = (await this.genres).find((g) => normalize(g.name) === wanted);
     return found?.id ?? null;

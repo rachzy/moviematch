@@ -1,5 +1,8 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import type { AuthUser } from '../auth/current-user.decorator';
 import { TmdbClient } from '../movies/tmdb.client';
+import { NotificationsService } from '../notifications/notifications.service';
+import { LIKE_THRESHOLD } from './rating.entity';
 import { RatingRepository, type RatingData } from './rating.repository';
 
 // Cada item do histórico custa uma chamada ao TMDB, então o histórico é limitado.
@@ -12,7 +15,22 @@ export class RatingsService {
   constructor(
     private readonly ratings: RatingRepository,
     private readonly tmdb: TmdbClient,
+    private readonly notifications: NotificationsService,
   ) {}
+
+  // `value` é a nota enviada na requisição (undefined = só comentário).
+  // Em segundo plano: a avaliação nunca falha nem espera por causa do e-mail.
+  notifyIfLiked(user: AuthUser, value: number | undefined) {
+    if (value === undefined || value < LIKE_THRESHOLD) return;
+    this.ratings
+      .findByUser(user.id, HISTORY_LIMIT)
+      .then((ratings) =>
+        this.notifications.sendNewReleases(user.email, ratings),
+      )
+      .catch((err) =>
+        this.logger.warn(`Falha ao enviar lançamentos: ${err.message}`),
+      );
+  }
 
   // Sempre escopado ao userId do token: só o dono lê, edita ou apaga.
   private async findOrFail(userId: string, movieId: number) {

@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { Rating } from './rating.entity';
 import type { TmdbClient } from '../movies/tmdb.client';
+import type { NotificationsService } from '../notifications/notifications.service';
 import type { RatingRepository } from './rating.repository';
 import { RatingsService } from './ratings.service';
 import { updateRatingSchema, upsertRatingSchema } from './ratings.schemas';
@@ -14,12 +15,51 @@ describe('RatingsService', () => {
     findByUser: jest.fn(),
   };
   const tmdb = { getMovie: jest.fn() };
+  const notifications = { sendNewReleases: jest.fn() };
   const service = new RatingsService(
     repo as unknown as RatingRepository,
     tmdb as unknown as TmdbClient,
+    notifications as unknown as NotificationsService,
   );
 
   beforeEach(() => jest.resetAllMocks());
+
+  describe('notifyIfLiked', () => {
+    const user = { id: 'u1', email: 'a@a.com' };
+    const flush = () => new Promise((r) => setImmediate(r));
+
+    it('com nota 4 carrega as 20 últimas avaliações e envia ao e-mail do usuário', async () => {
+      const ratings = [new Rating('u1', 10, 4)];
+      repo.findByUser.mockResolvedValue(ratings);
+
+      service.notifyIfLiked(user, 4);
+      await flush();
+
+      expect(repo.findByUser).toHaveBeenCalledWith('u1', 20);
+      expect(notifications.sendNewReleases).toHaveBeenCalledWith(
+        'a@a.com',
+        ratings,
+      );
+    });
+
+    it.each([3, undefined])('com nota %s não faz nada', async (value) => {
+      service.notifyIfLiked(user, value);
+      await flush();
+
+      expect(repo.findByUser).not.toHaveBeenCalled();
+      expect(notifications.sendNewReleases).not.toHaveBeenCalled();
+    });
+
+    it('não lança nem rejeita quando o envio falha', async () => {
+      repo.findByUser.mockResolvedValue([]);
+      notifications.sendNewReleases.mockRejectedValue(new Error('smtp fora'));
+
+      expect(() => service.notifyIfLiked(user, 5)).not.toThrow();
+      await flush();
+
+      expect(notifications.sendNewReleases).toHaveBeenCalled();
+    });
+  });
 
   it('get devolve a avaliação do usuário', async () => {
     repo.find.mockResolvedValue(new Rating('u1', 10, 5, 'bom'));

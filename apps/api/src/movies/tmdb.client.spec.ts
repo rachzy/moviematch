@@ -102,6 +102,15 @@ describe('TmdbClient', () => {
       expect(fetchFn).toHaveBeenCalledTimes(1);
     });
 
+    it('não guarda em cache uma falha da lista: a próxima chamada tenta de novo', async () => {
+      const c = client();
+      fetchFn.mockResolvedValueOnce(json({}, 500));
+      await expect(c.findGenreId('Ação')).rejects.toThrow(BadGatewayException);
+
+      fetchFn.mockResolvedValueOnce(json(genres));
+      expect(await c.findGenreId('Ação')).toBe(28);
+    });
+
     it('devolve null para gênero inexistente', async () => {
       fetchFn.mockResolvedValue(json(genres));
       expect(await client().findGenreId('xyz')).toBeNull();
@@ -113,6 +122,44 @@ describe('TmdbClient', () => {
       fetchFn.mockResolvedValue(json({ results: [movie] }));
       await client().discoverByGenre(28);
       expect(calledUrl().searchParams.get('with_genres')).toBe('28');
+    });
+  });
+
+  describe('TMDB_BASE_URL', () => {
+    afterEach(() => delete process.env.TMDB_BASE_URL);
+
+    it('usa a URL base definida no ambiente (ex.: TMDB falso no e2e)', async () => {
+      process.env.TMDB_BASE_URL = 'http://tmdb:4010/3';
+      fetchFn.mockResolvedValue(json({ results: [] }));
+
+      await client().nowPlaying();
+
+      expect(calledUrl().origin).toBe('http://tmdb:4010');
+      expect(calledUrl().pathname).toBe('/3/movie/now_playing');
+    });
+  });
+
+  describe('nowPlaying', () => {
+    it('chama /movie/now_playing e traduz o resultado', async () => {
+      fetchFn.mockResolvedValue(json({ results: [movie] }));
+
+      const result = await client().nowPlaying();
+
+      expect(calledUrl().pathname).toBe('/3/movie/now_playing');
+      expect(result).toEqual([
+        {
+          id: 194,
+          title: 'Amélie',
+          year: 2001,
+          posterUrl: 'https://image.tmdb.org/t/p/w500/x.jpg',
+          genreIds: [35, 10749],
+        },
+      ]);
+    });
+
+    it('devolve [] no 404', async () => {
+      fetchFn.mockResolvedValue(json({}, 404));
+      expect(await client().nowPlaying()).toEqual([]);
     });
   });
 

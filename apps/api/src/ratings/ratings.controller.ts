@@ -35,24 +35,28 @@ export class RatingsController {
   }
 
   @Put('movies/:id/rating')
-  upsert(
+  async upsert(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) movieId: number,
     @Body(new ZodValidationPipe(upsertRatingSchema)) body: UpsertRatingDto,
   ) {
-    return this.ratings.upsert(user.id, movieId, body);
+    const rating = await this.ratings.upsert(user.id, movieId, body);
+    this.ratings.notifyIfLiked(user, body.value);
+    return rating;
   }
 
-  @Patch()
-  update(
+  @Patch('movies/:id/rating')
+  async update(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) movieId: number,
     @Body(new ZodValidationPipe(updateRatingSchema)) body: UpdateRatingDto,
   ) {
-    return this.ratings.update(user.id, movieId, body);
+    const rating = await this.ratings.update(user.id, movieId, body);
+    this.ratings.notifyIfLiked(user, body.value);
+    return rating;
   }
 
-  @Delete()
+  @Delete('movies/:id/rating')
   @HttpCode(204)
   remove(
     @CurrentUser() user: AuthUser,

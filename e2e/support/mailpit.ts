@@ -35,3 +35,21 @@ export async function getVerificationCode(email: string): Promise<string> {
   }
   throw new Error(`Código de verificação para ${email} não chegou`);
 }
+
+// Espera chegar um e-mail para `to` cujo assunto contém `subject` e devolve o HTML.
+export async function waitForEmailHtml(
+  to: string,
+  subject: string,
+): Promise<string> {
+  const query = encodeURIComponent(`to:${to} subject:"${subject}"`);
+  for (let i = 0; i < 30; i++) {
+    const search = await fetch(`${MAILPIT}/api/v1/search?query=${query}`);
+    const { messages } = await search.json();
+    if (messages?.length) {
+      const res = await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`);
+      return (await res.json()).HTML;
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`E-mail "${subject}" para ${to} não chegou`);
+}
