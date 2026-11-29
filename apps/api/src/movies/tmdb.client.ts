@@ -93,6 +93,10 @@ export class TmdbClient {
     return person ? this.list('/discover/movie', { with_cast: person.id }) : [];
   }
 
+  nowPlaying() {
+    return this.list('/movie/now_playing', {});
+  }
+
   discoverByGenre(genreId: number) {
     return this.list('/discover/movie', { with_genres: genreId });
   }

@@ -116,6 +116,30 @@ describe('TmdbClient', () => {
     });
   });
 
+  describe('nowPlaying', () => {
+    it('chama /movie/now_playing e traduz o resultado', async () => {
+      fetchFn.mockResolvedValue(json({ results: [movie] }));
+
+      const result = await client().nowPlaying();
+
+      expect(calledUrl().pathname).toBe('/3/movie/now_playing');
+      expect(result).toEqual([
+        {
+          id: 194,
+          title: 'Amélie',
+          year: 2001,
+          posterUrl: 'https://image.tmdb.org/t/p/w500/x.jpg',
+          genreIds: [35, 10749],
+        },
+      ]);
+    });
+
+    it('devolve [] no 404', async () => {
+      fetchFn.mockResolvedValue(json({}, 404));
+      expect(await client().nowPlaying()).toEqual([]);
+    });
+  });
+
   describe('getMovie', () => {
     it('devolve detalhes com gêneros e no máximo 10 atores', async () => {
       fetchFn.mockResolvedValue(
