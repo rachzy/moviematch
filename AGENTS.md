@@ -6,8 +6,8 @@ MovieMatch: plataforma (projeto de faculdade) que conecta pessoas por similarida
 
 Monorepo NX com npm workspaces. NX infere os targets a partir dos `scripts` de cada `apps/*/package.json` (não há `project.json`).
 
-- `apps/www` — Next.js (App Router) + React, porta 3000. Hoje só login (`/`) e cadastro (`/register`), como exemplo funcional.
-- `apps/api` — NestJS (Express) + Prisma, porta 3001. Hoje só `POST /auth/register` e `POST /auth/login` (exemplo funcional, sem JWT/sessão).
+- `apps/www` — Next.js (App Router) + React, porta 3000. Telas: login (`/`), cadastro (`/register`), busca, histórico e `/matches`.
+- `apps/api` — NestJS (Express) + Prisma, porta 3001. Módulos: auth, movies, ratings, affinity e notifications.
 - PostgreSQL 17 via Docker.
 
 ## Comandos
@@ -28,6 +28,7 @@ Exemplo de referência: `auth` + `users`. Fluxo: controller → service → repo
 - `<módulo>/` — controller (HTTP), service (regras), `*.schemas.ts` (zod; validação do body via `common/zod-validation.pipe.ts`).
 - `users/` — `user.entity.ts` (entity de domínio) e `user.repository.ts` (único ponto que usa o `PrismaService`; devolve entities, nunca o tipo do Prisma).
 - `movies/` — busca de filmes via TMDB (`GET /movies`, `GET /movies/:id`, protegidas por `JwtAuthGuard`). Sem Prisma: `tmdb.client.ts` é o único ponto que fala com o TMDB; o `id` do filme é o `tmdbId`. Exige `TMDB_READ_ACCESS_TOKEN`.
+- `affinity/` — `GET /affinity` (matches): `score = similarity × coverage`, calculado a partir de `RatingRepository.findSharedRatings`.
 - `prisma/` — `PrismaModule` global.
 
 ## Arquitetura do front (`apps/www`): Feature-Based Layered Architecture

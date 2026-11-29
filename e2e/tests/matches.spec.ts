@@ -21,9 +21,9 @@ test('/matches sem login volta para /', async ({ page }) => {
 
 test('menu leva a Buscar e Histórico', async ({ page }) => {
   await loginAndGoto(page, newUser(), '/matches');
-  await page.getByRole('link', { name: 'Buscar' }).click();
+  await page.getByRole('link', { name: 'Buscar', exact: true }).click();
   await expect(page).toHaveURL(/\/search$/);
-  await page.getByRole('link', { name: 'Histórico' }).click();
+  await page.getByRole('link', { name: 'Histórico', exact: true }).click();
   await expect(page).toHaveURL(/\/history$/);
   await expect(
     page.getByRole('heading', { name: 'Histórico de avaliações' }),
@@ -70,7 +70,48 @@ test('GET /affinity sem token é recusado', async ({ request }) => {
   expect((await request.get(`${API_URL}/affinity`)).status()).toBe(401);
 });
 
-// A UI de matches ainda não existe (a página é só o título).
-test.fixme('matches sem avaliações mostra estado vazio', async () => {});
-test.fixme('matches lista usuários com gosto parecido', async () => {});
-test.fixme('menu tem link para Matches', async () => {});
+test('usuário novo vê o estado vazio e vai buscar filmes', async ({ page }) => {
+  await loginAndGoto(page, newUser(), '/matches');
+  await expect(page.getByText('Ainda não há matches para você')).toBeVisible();
+  await page.getByRole('link', { name: 'Buscar filmes' }).click();
+  await expect(page).toHaveURL(/\/search$/);
+});
+
+test('matches lista quem tem o mesmo gosto e o filtro reduz', async ({
+  browser,
+}) => {
+  const a = await (await browser.newContext()).newPage();
+  await loginAndGoto(a, newUser(), '/matches');
+  const b = await (await browser.newContext()).newPage();
+  const userB = newUser();
+  await loginAndGoto(b, userB, '/matches');
+  for (const page of [a, b]) {
+    await seedRating(page, 603, 5);
+    await seedRating(page, 27205, 4);
+  }
+
+  await a.goto('/matches');
+  await expect(a.getByText(`@${userB.username}`)).toBeVisible();
+  await expect(a.getByText('100%').first()).toBeVisible();
+  await expect(a.getByText('2 filmes em comum').first()).toBeVisible();
+  await expect(a.getByText('Melhor match').first()).toBeVisible();
+
+  await a.getByLabel('Mínimo de filmes em comum').selectOption('5');
+  await expect(
+    a.getByText('Ninguém com 5 filmes em comum ainda'),
+  ).toBeVisible();
+  // 5 -> 3 (ainda sem match) -> 2
+  for (const min of ['3', '2']) {
+    await a.getByRole('button', { name: 'Reduzir o mínimo' }).click();
+    await expect(a.getByLabel('Mínimo de filmes em comum')).toHaveValue(min);
+  }
+  await expect(a.getByText(`@${userB.username}`)).toBeVisible();
+});
+
+test('link Matches fica ativo em /matches', async ({ page }) => {
+  await loginAndGoto(page, newUser(), '/matches');
+  await expect(page.getByRole('link', { name: 'Matches' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+});
