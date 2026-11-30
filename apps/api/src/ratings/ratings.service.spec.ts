@@ -14,8 +14,11 @@ describe('RatingsService', () => {
     delete: jest.fn(),
     findByUser: jest.fn(),
   };
-  const tmdb = { getMovie: jest.fn() };
-  const notifications = { sendNewReleases: jest.fn() };
+  const tmdb = { getMovie: jest.fn(), nowPlaying: jest.fn() };
+  const notifications = {
+    sendNewReleases: jest.fn(),
+    recommendNewReleases: jest.fn(),
+  };
   const service = new RatingsService(
     repo as unknown as RatingRepository,
     tmdb as unknown as TmdbClient,
@@ -81,6 +84,7 @@ describe('RatingsService', () => {
       movieId: 10,
       value: 5,
       comment: 'bom',
+      createdAt: expect.any(Date),
       updatedAt: expect.any(Date),
     });
     expect(repo.find).toHaveBeenCalledWith('u1', 10);
@@ -97,6 +101,7 @@ describe('RatingsService', () => {
       movieId: 10,
       value: 4,
       comment: null,
+      createdAt: expect.any(Date),
       updatedAt: expect.any(Date),
     });
     expect(repo.upsert).toHaveBeenCalledWith('u1', 10, { value: 4 });
@@ -109,6 +114,7 @@ describe('RatingsService', () => {
       movieId: 10,
       value: 3,
       comment: 'ok',
+      createdAt: expect.any(Date),
       updatedAt: expect.any(Date),
     });
     expect(repo.find).toHaveBeenCalledWith('u1', 10);
@@ -161,6 +167,7 @@ describe('RatingsService', () => {
         movieId: 2,
         value: 5,
         comment: null,
+        createdAt: d1,
         updatedAt: d1,
         movie: { id: 2, title: 'Filme 2', year: 2020, posterUrl: null },
       });
@@ -180,6 +187,51 @@ describe('RatingsService', () => {
 
       expect(history.map((h) => h.movie)).toEqual([null, null]);
       expect(history.map((h) => h.value)).toEqual([3, 4]);
+    });
+  });
+
+  describe('getReleases', () => {
+    const film = (id: number) => ({
+      id,
+      title: `Filme ${id}`,
+      year: 2026,
+      posterUrl: null,
+      rating: null,
+      genreIds: [28],
+    });
+
+    it('com recomendações personalizadas devolve personalized=true', async () => {
+      repo.findByUser.mockResolvedValue([new Rating('u1', 10, 5)]);
+      notifications.recommendNewReleases.mockResolvedValue([
+        { ...film(1), genre: 'Ação' },
+      ]);
+
+      expect(await service.getReleases('u1')).toEqual({
+        personalized: true,
+        movies: [
+          {
+            id: 1,
+            title: 'Filme 1',
+            year: 2026,
+            posterUrl: null,
+            rating: null,
+            genre: 'Ação',
+          },
+        ],
+      });
+      expect(tmdb.nowPlaying).not.toHaveBeenCalled();
+    });
+
+    it('sem recomendações mostra os lançamentos ainda não avaliados', async () => {
+      repo.findByUser.mockResolvedValue([new Rating('u1', 2, 2)]);
+      notifications.recommendNewReleases.mockResolvedValue([]);
+      tmdb.nowPlaying.mockResolvedValue([1, 2, 3, 4, 5, 6, 7].map(film));
+
+      const result = await service.getReleases('u1');
+
+      expect(result.personalized).toBe(false);
+      expect(result.movies.map((m) => m.id)).toEqual([1, 3, 4, 5, 6]);
+      expect(result.movies[0]).not.toHaveProperty('genreIds');
     });
   });
 

@@ -8,8 +8,11 @@ const movie = (id: number, genreIds: number[]): MovieSummary => ({
   title: `Filme ${id}`,
   year: 2026,
   posterUrl: null,
+  rating: null,
   genreIds,
 });
+// O que é recomendado: o filme mais o gênero curtido que motivou a escolha.
+const rec = (m: MovieSummary) => ({ ...m, genre: 'Ação' });
 
 describe('NotificationsService', () => {
   const tmdb = {
@@ -50,7 +53,9 @@ describe('NotificationsService', () => {
 
     expect(sent).toBe(true);
     expect(tmdb.findGenreId).toHaveBeenCalledWith('Ação');
-    expect(mail.sendNewReleasesEmail).toHaveBeenCalledWith('a@a.com', [acao]);
+    expect(mail.sendNewReleasesEmail).toHaveBeenCalledWith('a@a.com', [
+      rec(acao),
+    ]);
   });
 
   it('ignora filmes que o usuário já avaliou', async () => {
@@ -59,7 +64,9 @@ describe('NotificationsService', () => {
 
     await service.sendNewReleases('a@a.com', liked);
 
-    expect(mail.sendNewReleasesEmail).toHaveBeenCalledWith('a@a.com', [outro]);
+    expect(mail.sendNewReleasesEmail).toHaveBeenCalledWith('a@a.com', [
+      rec(outro),
+    ]);
   });
 
   it('limita a 5 filmes', async () => {
@@ -84,7 +91,9 @@ describe('NotificationsService', () => {
     const sent = await service.sendNewReleases('a@a.com', ratings);
 
     expect(sent).toBe(true);
-    expect(mail.sendNewReleasesEmail).toHaveBeenCalledWith('a@a.com', [acao]);
+    expect(mail.sendNewReleasesEmail).toHaveBeenCalledWith('a@a.com', [
+      rec(acao),
+    ]);
   });
 
   it('não envia quando nenhum gênero é resolvido', async () => {
@@ -103,6 +112,15 @@ describe('NotificationsService', () => {
     const sent = await service.sendNewReleases('a@a.com', liked);
 
     expect(sent).toBe(false);
+    expect(mail.sendNewReleasesEmail).not.toHaveBeenCalled();
+  });
+
+  it('recommendNewReleases devolve a lista com o gênero que motivou', async () => {
+    tmdb.nowPlaying.mockResolvedValue([movie(1, [99, 28])]);
+
+    expect(await service.recommendNewReleases(liked)).toEqual([
+      rec(movie(1, [99, 28])),
+    ]);
     expect(mail.sendNewReleasesEmail).not.toHaveBeenCalled();
   });
 });

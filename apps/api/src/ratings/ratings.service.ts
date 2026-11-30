@@ -7,6 +7,7 @@ import { RatingRepository, type RatingData } from './rating.repository';
 
 // Cada item do histórico custa uma chamada ao TMDB, então o histórico é limitado.
 const HISTORY_LIMIT = 20;
+const RELEASES_LIMIT = 5;
 
 @Injectable()
 export class RatingsService {
@@ -80,5 +81,26 @@ export class RatingsService {
         };
       }),
     );
+  }
+
+  // Lançamentos em cartaz para a tela de busca. Com avaliações altas, recomenda
+  // pelos gêneros curtidos (mesma regra do e-mail); sem elas, mostra os
+  // lançamentos do momento que o usuário ainda não avaliou.
+  async getReleases(userId: string) {
+    const ratings = await this.ratings.findByUser(userId, HISTORY_LIMIT);
+    const strip = <T extends { genreIds: number[] }>({
+      genreIds: _ids,
+      ...m
+    }: T) => m;
+
+    const forYou = await this.notifications.recommendNewReleases(ratings);
+    if (forYou.length) return { personalized: true, movies: forYou.map(strip) };
+
+    const rated = new Set(ratings.map((r) => r.movieId));
+    const movies = (await this.tmdb.nowPlaying())
+      .filter((m) => !rated.has(m.id))
+      .slice(0, RELEASES_LIMIT)
+      .map((m) => ({ ...strip(m), genre: null }));
+    return { personalized: false, movies };
   }
 }

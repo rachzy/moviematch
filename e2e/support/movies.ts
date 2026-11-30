@@ -28,7 +28,10 @@ export async function mockMovies(
       const result = q
         ? movies.filter((m) => m.title.toLowerCase().includes(q))
         : movies;
-      return route.fulfill({ json: result });
+      // A API real também manda a nota do TMDB e o gênero principal.
+      return route.fulfill({
+        json: result.map((m) => ({ rating: null, genre: null, ...m })),
+      });
     },
   );
 }

@@ -9,6 +9,7 @@ export class Rating {
     readonly value: number,
     readonly comment: string | null = null,
     readonly updatedAt: Date = new Date(),
+    readonly createdAt: Date = updatedAt,
   ) {}
 
   toPublic() {
@@ -16,6 +17,7 @@ export class Rating {
       movieId: this.movieId,
       value: this.value,
       comment: this.comment,
+      createdAt: this.createdAt,
       updatedAt: this.updatedAt,
     };
   }

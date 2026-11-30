@@ -102,7 +102,7 @@ test('falha ao carregar a avaliação mostra erro e permite tentar de novo', asy
 test('histórico vazio convida a explorar filmes', async ({ page }) => {
   await loginAndGoto(page, newUser(), '/history');
   await expect(
-    page.getByText('Você ainda não avaliou nenhum filme.'),
+    page.getByRole('heading', { name: 'Você ainda não avaliou nenhum filme' }),
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Explorar filmes' }),
@@ -160,7 +160,50 @@ test('o histórico de um usuário não aparece para outro', async ({
   const b = await (await browser.newContext()).newPage();
   await loginAndGoto(b, newUser(), '/history');
   await expect(
-    b.getByText('Você ainda não avaliou nenhum filme.'),
+    b.getByRole('heading', { name: 'Você ainda não avaliou nenhum filme' }),
+  ).toBeVisible();
+});
+
+test('avaliar com comentário, editar e excluir pela página do filme', async ({
+  page,
+}) => {
+  await loginAndGoto(page, newUser(), '/movies/603');
+  await star(page, 3).click();
+  await page.getByLabel(/Seu comentário/).fill('Bom, mas longo.');
+  await page.getByRole('button', { name: 'Enviar avaliação' }).click();
+  await expect(page.getByText('Bom, mas longo.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Editar' }).click();
+  const edit = page.getByRole('dialog', { name: 'Editar avaliação' });
+  await edit.locator('label.star', { hasText: '5 estrelas' }).click();
+  await edit.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(page.getByRole('status')).toContainText('Avaliação atualizada!');
+  await expect(page.getByRole('radio', { name: '5 estrelas' })).toBeChecked();
+
+  await page.getByRole('button', { name: 'Excluir' }).click();
+  await page
+    .getByRole('dialog', { name: 'Excluir avaliação?' })
+    .getByRole('button', { name: 'Excluir' })
+    .click();
+  await expect(page.getByRole('status')).toContainText('Avaliação excluída');
+  await expect(
+    page.getByRole('button', { name: 'Enviar avaliação' }),
+  ).toBeVisible();
+});
+
+test('histórico permite excluir uma avaliação', async ({ page }) => {
+  await loginAndGoto(page, newUser(), '/matches');
+  await seedRating(page, 603, 5);
+  await page.goto('/history');
+  await page
+    .getByRole('button', { name: 'Excluir avaliação de Filme #603' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Excluir avaliação?' })
+    .getByRole('button', { name: 'Excluir' })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Você ainda não avaliou nenhum filme' }),
   ).toBeVisible();
 });
 

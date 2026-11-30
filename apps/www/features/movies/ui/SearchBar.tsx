@@ -1,30 +1,16 @@
 'use client';
 
-import type { SearchMode } from '../types';
-import { ActorIcon, CloseIcon, FilmIcon, SearchIcon } from './icons';
+import { CloseIcon, SearchIcon } from './icons';
 
 type Props = {
-  mode: SearchMode;
   value: string;
   loading?: boolean;
-  onModeChange: (mode: SearchMode) => void;
   onChange: (value: string) => void;
   onSubmit: () => void;
 };
 
-export function SearchBar({
-  mode,
-  value,
-  loading,
-  onModeChange,
-  onChange,
-  onSubmit,
-}: Props) {
-  const placeholder =
-    mode === 'actor'
-      ? 'Digite o nome do ator ou atriz'
-      : 'Digite o nome do filme';
-
+// Campo de busca pelo nome do filme (ator, estúdio e gênero ficam nos filtros).
+export function SearchBar({ value, loading, onChange, onSubmit }: Props) {
   return (
     <form
       className="search-bar"
@@ -34,44 +20,18 @@ export function SearchBar({
         onSubmit();
       }}
     >
-      <div
-        className="search-mode-toggle"
-        role="group"
-        aria-label="Tipo de busca"
-      >
-        <button
-          type="button"
-          className="search-mode-btn"
-          aria-pressed={mode === 'movie'}
-          onClick={() => onModeChange('movie')}
-        >
-          <FilmIcon size={16} />
-          <span>Filme</span>
-        </button>
-        <button
-          type="button"
-          className="search-mode-btn"
-          aria-pressed={mode === 'actor'}
-          onClick={() => onModeChange('actor')}
-        >
-          <ActorIcon size={16} />
-          <span>Ator</span>
-        </button>
-      </div>
-
       <label className="search-field">
         <SearchIcon />
-        <span className="sr-only">
-          {mode === 'actor' ? 'Buscar por ator ou atriz' : 'Buscar filmes'}
-        </span>
+        <span className="sr-only">Buscar filmes pelo nome</span>
         <input
           type="text"
           value={value}
           maxLength={100}
-          placeholder={placeholder}
+          placeholder="Digite o nome do filme"
           onChange={(e) => onChange(e.target.value)}
         />
-        {value && (
+        {loading && <span className="field-spinner" aria-hidden="true" />}
+        {value && !loading && (
           <button
             type="button"
             className="search-clear"

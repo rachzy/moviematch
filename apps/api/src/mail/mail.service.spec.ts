@@ -77,6 +77,7 @@ describe('MailService', () => {
       title: 'Amélie',
       year: 2001,
       posterUrl: 'https://image.tmdb.org/t/p/w500/x.jpg',
+      rating: null,
       genreIds: [35],
     };
 

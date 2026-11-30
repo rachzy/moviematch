@@ -24,6 +24,12 @@ export class MoviesController {
     return this.movies.search(query);
   }
 
+  // Antes de ':id', senão "studios" cairia no ParseIntPipe.
+  @Get('studios')
+  studios() {
+    return this.movies.studios();
+  }
+
   @Get(':id')
   findOne(
     @Param(

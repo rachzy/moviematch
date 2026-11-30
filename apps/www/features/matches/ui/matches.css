@@ -4,7 +4,11 @@
 }
 .matches h1 {
   font-size: 1.75rem;
-  font-weight: 600;
+  font-weight: 700;
+}
+/* O foco vai para o título só para o leitor de tela anunciar a troca. */
+.matches h1:focus {
+  outline: none;
 }
 .match-list {
   list-style: none;
@@ -107,6 +111,8 @@
   color: var(--text-secondary);
 }
 .match-filter select {
+  width: 100%;
+  max-width: 280px;
   height: 44px;
   padding: 0 12px;
   color: var(--text);
