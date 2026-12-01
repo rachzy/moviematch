@@ -119,14 +119,14 @@ test('histórico lista as avaliações da mais recente para a mais antiga', asyn
 
   const items = page.locator('li.history-item');
   await expect(items).toHaveCount(2);
-  await expect(items.nth(0).getByRole('link')).toHaveAttribute(
+  await expect(items.nth(0).locator('.history-title a')).toHaveAttribute(
     'href',
     '/movies/27205',
   );
   await expect(
     items.nth(0).getByRole('radiogroup', { name: 'Nota 3 de 5' }),
   ).toBeVisible();
-  await expect(items.nth(1).getByRole('link')).toHaveAttribute(
+  await expect(items.nth(1).locator('.history-title a')).toHaveAttribute(
     'href',
     '/movies/603',
   );
@@ -137,7 +137,7 @@ test('histórico lista as avaliações da mais recente para a mais antiga', asyn
   // Reavaliar o mais antigo (via API) o move para o topo.
   await seedRating(page, 603, 4);
   await page.reload();
-  await expect(items.nth(0).getByRole('link')).toHaveAttribute(
+  await expect(items.nth(0).locator('.history-title a')).toHaveAttribute(
     'href',
     '/movies/603',
   );
@@ -145,7 +145,7 @@ test('histórico lista as avaliações da mais recente para a mais antiga', asyn
     items.nth(0).getByRole('radiogroup', { name: 'Nota 4 de 5' }),
   ).toBeVisible();
 
-  await items.nth(0).getByRole('link').click();
+  await items.nth(0).locator('.history-title a').click();
   await expect(page).toHaveURL(/\/movies\/603$/);
   await expect(page.getByText(/✓ Avaliado em/)).toBeVisible();
 });
@@ -191,20 +191,16 @@ test('avaliar com comentário, editar e excluir pela página do filme', async ({
   ).toBeVisible();
 });
 
-test('histórico permite excluir uma avaliação', async ({ page }) => {
+test('"Ver" no histórico abre a avaliação na página do filme', async ({
+  page,
+}) => {
   await loginAndGoto(page, newUser(), '/matches');
   await seedRating(page, 603, 5);
   await page.goto('/history');
-  await page
-    .getByRole('button', { name: 'Excluir avaliação de Filme #603' })
-    .click();
-  await page
-    .getByRole('dialog', { name: 'Excluir avaliação?' })
-    .getByRole('button', { name: 'Excluir' })
-    .click();
-  await expect(
-    page.getByRole('heading', { name: 'Você ainda não avaliou nenhum filme' }),
-  ).toBeVisible();
+  await page.getByRole('link', { name: 'Ver avaliação de Filme #603' }).click();
+  await expect(page).toHaveURL(/\/movies\/603#avaliacao$/);
+  await expect(page.getByRole('button', { name: 'Editar' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Excluir' })).toBeVisible();
 });
 
 test('rotas de avaliação exigem login', async ({ page, request }) => {

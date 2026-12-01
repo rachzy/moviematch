@@ -59,6 +59,15 @@ export function MovieRating({ movieId }: { movieId: number }) {
     };
   }, [movieId, attempt]);
 
+  // Vindo do histórico ou do botão "Avaliar" (link com #avaliacao), rola até
+  // o cartão assim que ele carrega.
+  useEffect(() => {
+    if (!loading && window.location.hash === '#avaliacao')
+      document
+        .getElementById('avaliacao')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [loading]);
+
   function onChange(value: number) {
     setDraft(value);
     setFailed(false);

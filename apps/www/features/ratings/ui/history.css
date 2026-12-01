@@ -75,19 +75,16 @@
 .history .star {
   font-size: 18px;
 }
-.history-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.history-actions .btn {
+.history-view {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  align-self: center;
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 18px;
   font-size: 0.875rem;
+}
+.history-view:hover {
+  text-decoration: none;
 }
 .history-empty {
   display: grid;
@@ -112,11 +109,8 @@
   .history-item {
     flex-wrap: wrap;
   }
-  .history-actions {
-    flex-direction: row;
+  .history-view {
+    justify-content: center;
     width: 100%;
-  }
-  .history-actions .btn {
-    flex: 1;
   }
 }

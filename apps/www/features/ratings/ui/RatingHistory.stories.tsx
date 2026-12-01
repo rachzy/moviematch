@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { fn } from 'storybook/test';
 import { HistoryView } from './RatingHistory';
 import type { RatingHistoryItem } from '../types';
 import './history.css';
@@ -36,7 +35,7 @@ const items: RatingHistoryItem[] = [
 const meta = {
   title: 'Ratings/RatingHistory',
   component: HistoryView,
-  args: { status: 'done', items, onEdit: fn(), onDelete: fn() },
+  args: { status: 'done', items },
   parameters: { layout: 'fullscreen' },
   decorators: [
     (Story) => (
