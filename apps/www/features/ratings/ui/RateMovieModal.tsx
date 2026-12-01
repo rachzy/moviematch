@@ -19,10 +19,15 @@ export type RatableMovie = {
   posterUrl: string | null;
 };
 
-type Props = { movie: RatableMovie | null; onClose: () => void };
+type Props = {
+  movie: RatableMovie | null;
+  onClose: () => void;
+  // Avisa a busca para mostrar a nova nota no cartão.
+  onSaved?: (movieId: number, value: number) => void;
+};
 
 // Avaliar direto do resultado da busca, sem sair da tela (design A7).
-export function RateMovieModal({ movie, onClose }: Props) {
+export function RateMovieModal({ movie, onClose, onSaved }: Props) {
   const ref = useDialog(!!movie);
   const [value, setValue] = useState(0);
   const [comment, setComment] = useState('');
@@ -55,6 +60,7 @@ export function RateMovieModal({ movie, onClose }: Props) {
     setError(false);
     try {
       await saveRating(movie.id, value, comment);
+      onSaved?.(movie.id, value);
       onClose();
       setToast({
         ok: true,

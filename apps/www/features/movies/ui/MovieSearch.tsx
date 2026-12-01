@@ -16,12 +16,15 @@ const hasFilters = (f: Filters) => !!(f.genre || f.studio || f.actor);
 
 // `onRate`: quem compõe a tela abre a janela de avaliação (app/(private)/search).
 // `releases`: mostra "Em cartaz" acima dos populares (desligado nas stories).
+// `myRatings`: notas que o usuário já deu (aparecem nos cartões).
 export function MovieSearch({
   onRate,
   releases = true,
+  myRatings,
 }: {
   onRate?: (movie: Movie) => void;
   releases?: boolean;
+  myRatings?: Map<number, number>;
 }) {
   const [text, setText] = useState('');
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
@@ -112,6 +115,7 @@ export function MovieSearch({
         onClear={clear}
         onPopular={popular}
         onRate={onRate}
+        myRatings={myRatings}
       />
     </div>
   );

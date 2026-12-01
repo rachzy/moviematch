@@ -100,6 +100,14 @@ describe('MovieSearch', () => {
     expect(lastCall()).toMatchObject({ genre: 'Drama', studio: undefined });
   });
 
+  it('mostra a nota do usuário no cartão, e não a do TMDB', async () => {
+    render(<MovieSearch myRatings={new Map([[1, 4]])} />);
+    expect(
+      await screen.findByLabelText('Sua nota: 4 de 5'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('4,3')).toBeNull();
+  });
+
   it('sem resultado, "Ver filmes populares" volta para os populares', async () => {
     render(<MovieSearch />);
     await screen.findByText('Populares agora');

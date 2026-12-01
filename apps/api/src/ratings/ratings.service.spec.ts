@@ -190,6 +190,17 @@ describe('RatingsService', () => {
     });
   });
 
+  it('getMine devolve só id do filme e nota', async () => {
+    repo.findByUser.mockResolvedValue([
+      new Rating('u1', 10, 4, 'bom'),
+      new Rating('u1', 11, 2),
+    ]);
+    expect(await service.getMine('u1')).toEqual([
+      { movieId: 10, value: 4 },
+      { movieId: 11, value: 2 },
+    ]);
+  });
+
   describe('getReleases', () => {
     const film = (id: number) => ({
       id,

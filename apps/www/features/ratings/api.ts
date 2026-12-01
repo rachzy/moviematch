@@ -31,3 +31,10 @@ export async function getRatingHistory(): Promise<RatingHistoryItem[]> {
   const { data } = await http.get<RatingHistoryItem[]>('/ratings/history');
   return data;
 }
+
+// Só id do filme e nota de tudo o que o usuário avaliou (para os cartões da busca).
+export async function getMyRatingValues() {
+  const { data } =
+    await http.get<{ movieId: number; value: number }[]>('/ratings/mine');
+  return new Map(data.map((r) => [r.movieId, r.value]));
+}

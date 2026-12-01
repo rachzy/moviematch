@@ -8,6 +8,8 @@ import { RatingRepository, type RatingData } from './rating.repository';
 // Cada item do histórico custa uma chamada ao TMDB, então o histórico é limitado.
 const HISTORY_LIMIT = 20;
 const RELEASES_LIMIT = 5;
+// Só ids e notas (sem TMDB), para marcar nos cartões da busca o que já foi avaliado.
+const MINE_LIMIT = 500;
 
 @Injectable()
 export class RatingsService {
@@ -56,6 +58,11 @@ export class RatingsService {
   async remove(userId: string, movieId: number) {
     await this.findOrFail(userId, movieId);
     await this.ratings.delete(userId, movieId);
+  }
+
+  async getMine(userId: string) {
+    const ratings = await this.ratings.findByUser(userId, MINE_LIMIT);
+    return ratings.map((r) => ({ movieId: r.movieId, value: r.value }));
   }
 
   // `movie` é null quando o TMDB falha ou não conhece o filme; o front trata o fallback.

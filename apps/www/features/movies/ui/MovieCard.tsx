@@ -8,11 +8,11 @@ type Props = {
   onRate?: (movie: Movie) => void;
   // Versão simples dos populares: sem moldura e sem botão Avaliar.
   plain?: boolean;
+  // Nota que o usuário deu a este filme (sem nota = ainda não avaliou).
+  myRating?: number;
 };
 
-const nota = (n: number) => n.toFixed(1).replace('.', ',');
-
-export function MovieCard({ movie, onRate, plain }: Props) {
+export function MovieCard({ movie, onRate, plain, myRating }: Props) {
   const info = [movie.year, movie.genre].filter(Boolean).join(' · ');
   return (
     <li className={plain ? 'movie-card plain' : 'movie-card'}>
@@ -23,10 +23,13 @@ export function MovieCard({ movie, onRate, plain }: Props) {
           ) : (
             <FilmIcon size={40} />
           )}
-          {movie.rating !== null && (
-            <span className="movie-badge">
+          {myRating && (
+            <span
+              className="movie-badge"
+              aria-label={`Sua nota: ${myRating} de 5`}
+            >
               <StarIcon size={12} />
-              {nota(movie.rating)}
+              {myRating} · sua nota
             </span>
           )}
           <span className="movie-hover">Ver detalhes</span>

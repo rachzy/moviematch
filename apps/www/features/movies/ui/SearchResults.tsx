@@ -14,6 +14,8 @@ type Props = {
   onClear: () => void;
   onPopular: () => void;
   onRate?: (movie: Movie) => void;
+  // Notas que o usuário já deu, por id do filme.
+  myRatings?: Map<number, number>;
 };
 
 // Ex.: "3 filmes com “farol” no título · Drama · com Helena Duarte".
@@ -42,6 +44,7 @@ export function SearchResults({
   onClear,
   onPopular,
   onRate,
+  myRatings,
 }: Props) {
   if (status === 'loading') {
     return (
@@ -119,6 +122,7 @@ export function SearchResults({
             key={m.id}
             movie={m}
             onRate={onRate}
+            myRating={myRatings?.get(m.id)}
             plain={view.kind === 'popular'}
           />
         ))}

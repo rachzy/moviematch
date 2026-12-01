@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getMovie } from '../api';
 import type { MovieDetails as Details } from '../types';
-import { ChevronLeftIcon, FilmIcon, StarIcon } from './icons';
+import { ChevronLeftIcon, FilmIcon } from './icons';
 import './movies.css';
 
 type State =
@@ -115,13 +115,6 @@ export function MovieDetails({
             <>
               <h1>{movie.title}</h1>
               {meta && <p className="movie-meta">{meta}</p>}
-              {movie.rating !== null && (
-                <p className="movie-score">
-                  <StarIcon size={16} />
-                  <b>{movie.rating.toFixed(1).replace('.', ',')}</b> média de{' '}
-                  {movie.voteCount.toLocaleString('pt-BR')} avaliações
-                </p>
-              )}
               {movie.cast.length > 0 && (
                 <p className="movie-cast">
                   <span>Elenco:</span> {list(movie.cast.slice(0, 3))}

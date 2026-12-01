@@ -43,6 +43,9 @@ export const ComPoster: Story = {
   },
 };
 
+// Filme que o usuário já avaliou: a nota dele aparece no pôster.
+export const AvaliadoPorMim: Story = { args: { myRating: 4 } };
+
 export const SemNota: Story = {
   args: {
     movie: {

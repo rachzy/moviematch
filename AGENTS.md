@@ -28,7 +28,7 @@ Exemplo de referência: `auth` + `users`. Fluxo: controller → service → repo
 - `<módulo>/` — controller (HTTP), service (regras), `*.schemas.ts` (zod; validação do body via `common/zod-validation.pipe.ts`).
 - `users/` — `user.entity.ts` (entity de domínio) e `user.repository.ts` (único ponto que usa o `PrismaService`; devolve entities, nunca o tipo do Prisma).
 - `movies/` — busca de filmes via TMDB (`GET /movies`, `GET /movies/studios`, `GET /movies/:id`, protegidas por `JwtAuthGuard`). `GET /movies`: `q` procura só no título; `genre`, `actor` e `studio` (id de `GET /movies/studios`) são filtros combináveis; sem nada devolve os populares. Sem Prisma: `tmdb.client.ts` é o único ponto que fala com o TMDB; o `id` do filme é o `tmdbId`. Exige `TMDB_READ_ACCESS_TOKEN`.
-- `ratings/` — avaliação do usuário por filme (`GET/PUT/PATCH/DELETE /movies/:id/rating`, nota 1–5 + comentário opcional; uma por usuário e filme), histórico (`GET /ratings/history`) e lançamentos em cartaz para a busca (`GET /releases`, mesma regra do e-mail de `notifications/`).
+- `ratings/` — avaliação do usuário por filme (`GET/PUT/PATCH/DELETE /movies/:id/rating`, nota 1–5 + comentário opcional; uma por usuário e filme), histórico (`GET /ratings/history`), notas do usuário para os cartões da busca (`GET /ratings/mine`) e lançamentos em cartaz para a busca (`GET /releases`, mesma regra do e-mail de `notifications/`).
 - `affinity/` — `GET /affinity` (matches): `score = similarity × coverage`, calculado a partir de `RatingRepository.findSharedRatings`.
 - `prisma/` — `PrismaModule` global.
 
