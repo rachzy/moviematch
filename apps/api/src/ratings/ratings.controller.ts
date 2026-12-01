@@ -69,4 +69,14 @@ export class RatingsController {
   getHistory(@CurrentUser() user: AuthUser) {
     return this.ratings.getHistory(user.id);
   }
+
+  @Get('ratings/mine')
+  getMine(@CurrentUser() user: AuthUser) {
+    return this.ratings.getMine(user.id);
+  }
+
+  @Get('releases')
+  getReleases(@CurrentUser() user: AuthUser) {
+    return this.ratings.getReleases(user.id);
+  }
 }

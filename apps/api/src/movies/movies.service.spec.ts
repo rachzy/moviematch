@@ -7,15 +7,18 @@ const m = (id: number, genreIds: number[] = []): MovieSummary => ({
   title: `Filme ${id}`,
   year: 2000,
   posterUrl: null,
+  rating: 4.2,
   genreIds,
 });
 
 describe('MoviesService', () => {
   const tmdb = {
     searchByTitle: jest.fn(),
-    searchByActor: jest.fn(),
-    discoverByGenre: jest.fn(),
+    findPersonId: jest.fn(),
+    discover: jest.fn(),
     findGenreId: jest.fn(),
+    genreName: jest.fn(),
+    popular: jest.fn(),
     getMovie: jest.fn(),
   };
   const service = new MoviesService(tmdb as unknown as TmdbClient);
@@ -23,39 +26,84 @@ describe('MoviesService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     tmdb.searchByTitle.mockResolvedValue([]);
-    tmdb.searchByActor.mockResolvedValue([]);
+    tmdb.genreName.mockImplementation(async (id?: number) =>
+      id === 28 ? 'Ação' : null,
+    );
   });
 
   describe('search', () => {
     it.each([{}, { q: '' }, { q: '   ' }])(
-      'sem q nem genre devolve [] sem chamar o TMDB (%j)',
+      'sem texto nem filtros devolve os populares (%j)',
       async (dto) => {
-        expect(await service.search(dto)).toEqual([]);
+        tmdb.popular.mockResolvedValue([m(7, [28])]);
+        expect(await service.search(dto)).toEqual([
+          {
+            id: 7,
+            title: 'Filme 7',
+            year: 2000,
+            posterUrl: null,
+            rating: 4.2,
+            genre: 'Ação',
+          },
+        ]);
         expect(tmdb.searchByTitle).not.toHaveBeenCalled();
-        expect(tmdb.discoverByGenre).not.toHaveBeenCalled();
+        expect(tmdb.discover).not.toHaveBeenCalled();
       },
     );
 
-    it('junta título e ator sem duplicar, título primeiro', async () => {
+    it('q procura só no título', async () => {
       tmdb.searchByTitle.mockResolvedValue([m(1), m(2)]);
-      tmdb.searchByActor.mockResolvedValue([m(2), m(3)]);
       const result = await service.search({ q: 'x' });
-      expect(result.map((r) => r.id)).toEqual([1, 2, 3]);
+      expect(result.map((r) => r.id)).toEqual([1, 2]);
+      expect(tmdb.searchByTitle).toHaveBeenCalledWith('x');
+      expect(tmdb.discover).not.toHaveBeenCalled();
     });
 
     it('q + genre mantém só filmes do gênero', async () => {
       tmdb.findGenreId.mockResolvedValue(28);
       tmdb.searchByTitle.mockResolvedValue([m(1, [28]), m(2, [35])]);
-      tmdb.searchByActor.mockResolvedValue([m(3, [28, 35])]);
       const result = await service.search({ q: 'x', genre: 'acao' });
-      expect(result.map((r) => r.id)).toEqual([1, 3]);
+      expect(result.map((r) => r.id)).toEqual([1]);
     });
 
-    it('só genre usa discoverByGenre', async () => {
+    it('só genre usa o discover com o gênero', async () => {
       tmdb.findGenreId.mockResolvedValue(28);
-      tmdb.discoverByGenre.mockResolvedValue([m(1, [28])]);
+      tmdb.discover.mockResolvedValue([m(1, [28])]);
       expect(await service.search({ genre: 'acao' })).toHaveLength(1);
-      expect(tmdb.discoverByGenre).toHaveBeenCalledWith(28);
+      expect(tmdb.discover).toHaveBeenCalledWith({
+        genreId: 28,
+        personId: undefined,
+        companyId: undefined,
+      });
+    });
+
+    it('ator, estúdio e gênero vão juntos para o discover', async () => {
+      tmdb.findGenreId.mockResolvedValue(28);
+      tmdb.findPersonId.mockResolvedValue(99);
+      tmdb.discover.mockResolvedValue([m(1, [28])]);
+      await service.search({ genre: 'acao', actor: 'Helena', studio: 174 });
+      expect(tmdb.discover).toHaveBeenCalledWith({
+        genreId: 28,
+        personId: 99,
+        companyId: 174,
+      });
+    });
+
+    it('com filtro de ator, q filtra o título sem acento', async () => {
+      tmdb.findPersonId.mockResolvedValue(99);
+      tmdb.discover.mockResolvedValue([
+        { ...m(1), title: 'Coração Valente' },
+        { ...m(2), title: 'Outro' },
+      ]);
+      const result = await service.search({ q: 'coracao', actor: 'Mel' });
+      expect(result.map((r) => r.id)).toEqual([1]);
+      expect(tmdb.searchByTitle).not.toHaveBeenCalled();
+    });
+
+    it('ator desconhecido devolve []', async () => {
+      tmdb.findPersonId.mockResolvedValue(null);
+      expect(await service.search({ actor: 'ninguém' })).toEqual([]);
+      expect(tmdb.discover).not.toHaveBeenCalled();
     });
 
     it('gênero desconhecido devolve []', async () => {
@@ -75,8 +123,14 @@ describe('MoviesService', () => {
         title: 'Filme 0',
         year: 2000,
         posterUrl: null,
+        rating: 4.2,
+        genre: null,
       });
     });
+  });
+
+  it('studios devolve a lista fixa', () => {
+    expect(service.studios()).toContainEqual({ id: 41077, name: 'A24' });
   });
 
   describe('findOne', () => {

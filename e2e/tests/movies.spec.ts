@@ -19,74 +19,63 @@ async function openSearch(page: Page, movies = MOVIES, status?: number) {
 }
 
 const searchFor = async (page: Page, term: string) => {
-  await page.getByLabel('Buscar filmes').fill(term);
+  await page.getByLabel('Buscar filmes pelo nome').fill(term);
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
 };
 
-test('estado inicial mostra a dica e nenhum filme', async ({ page }) => {
+// Escolhe uma opção num dos filtros (Gênero ou Estúdio).
+const pick = async (page: Page, filter: string, option: string) => {
+  await page.getByRole('button', { name: filter }).click();
+  await page
+    .getByRole('group', { name: filter })
+    .getByRole('button', { name: option, exact: true })
+    .click();
+};
+
+test('estado inicial mostra os filmes populares', async ({ page }) => {
   await openSearch(page);
   await expect(
     page.getByRole('heading', { name: 'Buscar filmes' }),
   ).toBeVisible();
   await expect(
-    page.getByText(
-      'Busque por título ou ator, ou escolha um gênero para começar.',
-    ),
+    page.getByRole('heading', { name: 'Populares agora' }),
   ).toBeVisible();
-  await expect(page.locator('.movie-card')).toHaveCount(0);
+  await expect(page.locator('.movie-card')).toHaveCount(3);
 });
 
-test('busca por título lista os filmes e mostra o filtro ativo', async ({
-  page,
-}) => {
+test('busca por título lista os filmes', async ({ page }) => {
   await openSearch(page);
   await searchFor(page, 'matrix');
   await expect(
-    page.getByRole('heading', { name: '2 filmes com “matrix”' }),
+    page.getByRole('heading', { name: '2 filmes com “matrix” no título' }),
   ).toBeVisible();
   await expect(
     page.getByRole('link', { name: /The Matrix Resurrections/ }),
   ).toHaveAttribute('href', '/movies/624860');
-  await expect(page.getByText('Filtros ativos:')).toContainText(
-    'Filme: "matrix"',
-  );
 });
 
-test('modo ator troca o placeholder e o filtro ativo', async ({ page }) => {
+test('filtros de gênero, estúdio e ator vão juntos na busca', async ({
+  page,
+}) => {
   await openSearch(page);
-  await page.getByRole('button', { name: 'Ator' }).click();
-  await expect(page.getByRole('button', { name: 'Ator' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(
-    page.getByPlaceholder('Digite o nome do ator ou atriz'),
-  ).toBeVisible();
-  await page.getByLabel('Buscar por ator ou atriz').fill('keanu');
-  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
-  await expect(page.getByText('Filtros ativos:')).toContainText(
-    'Ator: "keanu"',
-  );
-});
-
-test('gênero busca na hora e é enviado junto com o texto', async ({ page }) => {
-  await openSearch(page);
-  await page.getByRole('button', { name: 'Drama' }).click();
-  await expect(page.getByRole('button', { name: 'Drama' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(page.getByText('Filtros ativos:')).toContainText(
-    'Gênero: Drama',
-  );
-  await expect(page.locator('.movie-card')).toHaveCount(3);
+  await pick(page, 'Gênero', 'Drama');
+  await pick(page, 'Estúdio', 'A24');
 
   const request = page.waitForRequest(
-    (r) => r.url().includes('/movies?') && r.url().includes('q=matrix'),
+    (r) => r.url().includes('/movies?') && r.url().includes('actor='),
   );
-  await searchFor(page, 'matrix');
+  await page.getByRole('button', { name: 'Ator' }).click();
+  await page.getByLabel('Nome do ator ou atriz').fill('keanu');
+  await page.getByRole('button', { name: 'Aplicar' }).click();
   const url = new URL((await request).url());
   expect(url.searchParams.get('genre')).toBe('Drama');
+  expect(url.searchParams.get('studio')).toBe('41077');
+  expect(url.searchParams.get('actor')).toBe('keanu');
+
+  const chips = page.getByRole('list', { name: 'Filtros ativos' });
+  await expect(chips).toContainText('Drama');
+  await expect(chips).toContainText('A24');
+  await expect(chips).toContainText('keanu');
 });
 
 test('sem resultados mostra o estado vazio e permite limpar', async ({
@@ -104,7 +93,9 @@ test('sem resultados mostra o estado vazio e permite limpar', async ({
     .locator('.empty-state')
     .getByRole('button', { name: 'Limpar busca' })
     .click();
-  await expect(page.getByText('Busque por título ou ator')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Populares agora' }),
+  ).toBeVisible();
 });
 
 test('erro da API mostra a mensagem de falha', async ({ page }) => {
@@ -115,17 +106,17 @@ test('erro da API mostra a mensagem de falha', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('"Limpar filtros" volta ao estado inicial', async ({ page }) => {
+test('"Limpar filtros" tira todos os filtros', async ({ page }) => {
   await openSearch(page);
-  await page.getByRole('button', { name: 'Drama' }).click();
-  await searchFor(page, 'matrix');
+  await pick(page, 'Gênero', 'Drama');
+  await pick(page, 'Estúdio', 'A24');
   await page.getByRole('button', { name: 'Limpar filtros' }).click();
-  await expect(page.getByLabel('Buscar filmes')).toHaveValue('');
-  await expect(page.getByRole('button', { name: 'Drama' })).toHaveAttribute(
-    'aria-pressed',
-    'false',
+  await expect(page.getByRole('list', { name: 'Filtros ativos' })).toHaveCount(
+    0,
   );
-  await expect(page.getByText('Busque por título ou ator')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Populares agora' }),
+  ).toBeVisible();
 });
 
 test('clicar em um filme abre a página de avaliação', async ({ page }) => {

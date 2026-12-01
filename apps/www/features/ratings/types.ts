@@ -1,13 +1,12 @@
 export type Rating = {
   value: number;
   comment: string | null;
+  createdAt: string;
   updatedAt: string;
 };
 
-export type RatingHistoryItem = {
+export type RatingHistoryItem = Rating & {
   movieId: number;
-  value: number;
-  updatedAt: string;
   // null quando o TMDB não respondeu para este filme
   movie: {
     id: number;
@@ -16,3 +15,12 @@ export type RatingHistoryItem = {
     posterUrl: string | null;
   } | null;
 };
+
+export const RATING_LABELS = [
+  '',
+  'Ruim',
+  'Regular',
+  'Bom',
+  'Muito bom',
+  'Excelente',
+];

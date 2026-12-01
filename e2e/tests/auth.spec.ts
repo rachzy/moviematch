@@ -96,14 +96,18 @@ test('logout: cancelar mantém a sessão, confirmar encerra', async ({
   page,
 }) => {
   await loginAndGoto(page, newUser(), '/matches');
-  await page.getByRole('button', { name: 'Sair' }).click();
+  const openLogout = async () => {
+    await page.getByRole('button', { name: 'Menu da conta' }).click();
+    await page.getByRole('menuitem', { name: 'Sair' }).click();
+  };
+  await openLogout();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('Deseja sair da sua conta?');
   await dialog.getByRole('button', { name: 'Cancelar' }).click();
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/matches$/);
 
-  await page.getByRole('button', { name: 'Sair' }).click();
+  await openLogout();
   await page.getByRole('dialog').getByRole('button', { name: 'Sair' }).click();
   await expect(page).toHaveURL(/\/$/);
   expect(
